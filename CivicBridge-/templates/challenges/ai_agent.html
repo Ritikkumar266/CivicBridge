@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}CivicBridge AI Copilot — Intelligent Collaboration Agent{% endblock %}
+
+{% block content %}
+<div class="printed-blueprint min-h-screen">
+  {# ── Hero Banner introducing CivicBridge AI ── #}
+  <section class="hero-gradient relative overflow-hidden py-14 px-4 text-white">
+    <div class="pointer-events-none absolute inset-0 printed-botanical opacity-25"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-center gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <span class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold text-emerald-200 ring-1 ring-white/25 backdrop-blur-sm">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            CivicBridge AI Architecture
+          </span>
+          <h1 class="mt-3 text-3xl font-black tracking-tight sm:text-5xl">
+            Meet <span class="bg-gradient-to-r from-emerald-300 via-teal-300 to-violet-300 bg-clip-text text-transparent">CivicBridge AI</span>
+          </h1>
+          <p class="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+            Our built-in AI Agent connects live societal challenges, university research labs, and industry sponsors — helping you draft clear problem statements, discover ideal partners, and design R&amp;D proposals in seconds.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 lg:col-span-4">
+          <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+            <div class="text-xl font-black text-white">{{ stats.challenges }}</div>
+            <div class="text-[11px] text-slate-300">Indexed Challenges</div>
+          </div>
+          <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+            <div class="text-xl font-black text-emerald-300">{{ stats.organizations }}</div>
+            <div class="text-[11px] text-slate-300">Partner Profiles</div>
+          </div>
+          <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+            <div class="text-xl font-black text-teal-300">{{ stats.solutions }}</div>
+            <div class="text-[11px] text-slate-300">R&amp;D Proposals</div>
+          </div>
+          <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+            <div class="text-xl font-black text-amber-300">{{ stats.partnerships }}</div>
+            <div class="text-[11px] text-slate-300">Active Pilots</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="grid gap-8 lg:grid-cols-12">
+
+      {# ═══ LEFT: Live Interactive AI Agent Chat (7 cols) ═══ #}
+      <div class="lg:col-span-7">
+        <div class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-6 py-4">
+            <div class="flex items-center gap-3">
+              <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-500 to-violet-500 text-white shadow-sm">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+              </span>
+              <div>
+                <h2 class="text-sm font-extrabold text-slate-900">CivicBridge AI Copilot</h2>
+                <p class="text-[11px] font-medium text-emerald-600">Live database-grounded assistant</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="ai-studio-provider" class="rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
+                <option value="auto">Auto (Best Available)</option>
+                <option value="gemini">Google Gemini {% if ai_providers.gemini %}(Active){% else %}(Fallback){% endif %}</option>
+                <option value="grok">Grok xAI {% if ai_providers.grok %}(Active){% else %}(Fallback){% endif %}</option>
+                <option value="builtin">CivicBridge Built-in AI</option>
+              </select>
+              <span class="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-600/10">Real-Time</span>
+            </div>
+          </div>
+
+          {# Provider status bar #}
+          <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 bg-white px-6 py-2.5 text-[11px] font-semibold">
+            <span class="text-slate-400">AI Engines:</span>
+            <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 {% if ai_providers.gemini %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-500{% endif %}">
+              <span class="h-1.5 w-1.5 rounded-full {% if ai_providers.gemini %}bg-emerald-500{% else %}bg-slate-400{% endif %}"></span>
+              Gemini {% if ai_providers.gemini %}Connected{% else %}Key Optional{% endif %}
+            </span>
+            <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 {% if ai_providers.grok %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-500{% endif %}">
+              <span class="h-1.5 w-1.5 rounded-full {% if ai_providers.grok %}bg-emerald-500{% else %}bg-slate-400{% endif %}"></span>
+              Grok (xAI) {% if ai_providers.grok %}Connected{% else %}Key Optional{% endif %}
+            </span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+              CivicBridge DB Grounding Active
+            </span>
+          </div>
+
+          {# Chat Messages #}
+          <div id="ai-studio-messages" class="h-[400px] overflow-y-auto space-y-4 p-6 bg-gradient-to-b from-slate-50/40 to-white">
+            <div class="flex items-start gap-3">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">AI</span>
+              <div class="max-w-[85%] rounded-2xl rounded-tl-sm border border-slate-200/80 bg-white p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
+                <p>Hello! I'm <strong>CivicBridge AI</strong>. Ask me to discover societal challenges, recommend university labs or industry sponsors, explain TRL scoring, or guide your next partnership.</p>
+              </div>
+            </div>
+          </div>
+
+          {# Suggested Multi-Field Prompts #}
+          <div class="border-t border-slate-100 bg-slate-50/60 px-6 py-3">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-ai-studio-prompt="Find clean water or solar energy challenges" class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-600">
+                💧 Clean Water &amp; Energy
+              </button>
+              <button type="button" data-ai-studio-prompt="Give forestry, climate and biodiversity pilot ideas" class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700">
+                🌿 Forestry &amp; Climate
+              </button>
+              <button type="button" data-ai-studio-prompt="Find healthcare or medtech challenges" class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-rose-300 hover:text-rose-700">
+                🏥 Healthcare &amp; MedTech
+              </button>
+              <button type="button" data-ai-studio-prompt="Suggest urban mobility or smart city solutions" class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-teal-300 hover:text-teal-700">
+                🚆 Urban Mobility
+              </button>
+              <button type="button" data-ai-studio-prompt="Recommend top university partners" class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-600">
+                🏛 Top University Labs
+              </button>
+              <button type="button" data-ai-studio-prompt="Show active pilots" class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-600">
+                🚀 Active Pilots
+              </button>
+            </div>
+          </div>
+
+          {# Input Bar #}
+          <form id="ai-studio-form" class="flex items-center gap-2.5 border-t border-slate-200 bg-white p-4">
+            <input id="ai-studio-input" type="text" placeholder="Ask CivicBridge AI anything (e.g. 'Find challenges needing partners')..."
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+            <button type="submit" class="civic-btn-primary shrink-0 rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow-sm">
+              Ask AI
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {# ═══ RIGHT: How We Use AI Across CivicBridge (5 cols) ═══ #}
+      <div class="lg:col-span-5 space-y-4">
+        <div class="printed-card-corner rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
+          <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">4 AI Modules Built In</span>
+          <h2 class="mt-2 text-lg font-black text-slate-900">How AI Powers This Platform</h2>
+          <p class="mt-1 text-xs leading-relaxed text-slate-500">Every workflow on CivicBridge is assisted by our domain-aware AI layer.</p>
+
+          <div class="mt-5 space-y-3.5">
+            <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">1. AI Challenge Drafter</h3>
+                <a href="{% url 'challenges:challenge_create' %}" class="text-xs font-bold text-emerald-600 hover:underline">Try it &rarr;</a>
+              </div>
+              <p class="mt-1 text-xs text-slate-500">Turns a short problem title into structured problem statements, measurable impact KPIs, and domain tags.</p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">2. AI Smart Matchmaker</h3>
+                <a href="{% url 'challenges:challenge_list' %}" class="text-xs font-bold text-emerald-600 hover:underline">Explore &rarr;</a>
+              </div>
+              <p class="mt-1 text-xs text-slate-500">Scores university labs and industry sponsors by technical overlap &amp; generates a 3-phase collaboration roadmap.</p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">3. AI Proposal &amp; TRL Copilot</h3>
+                <a href="{% url 'challenges:challenge_list' %}" class="text-xs font-bold text-emerald-600 hover:underline">Propose &rarr;</a>
+              </div>
+              <p class="mt-1 text-xs text-slate-500">Helps researchers structure methodology phases, timelines, and TRL readiness levels when submitting solutions.</p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">4. Always-On AI Assistant</h3>
+                <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Bottom-right button</span>
+              </div>
+              <p class="mt-1 text-xs text-slate-500">Available on every page to search live challenges, partners, and active pilots via natural language.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

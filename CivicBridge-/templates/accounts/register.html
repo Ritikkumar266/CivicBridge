@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% block title %}Join CivicBridge — Create Account{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/30 to-emerald-50/20 flex items-center justify-center py-12 px-4">
+  <div class="w-full max-w-lg">
+
+    {# ── Logo & Heading ── #}
+    <div class="mb-8 text-center">
+      <div class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-violet-500 shadow-lg mb-4">
+        <svg viewBox="0 0 48 48" class="h-8 w-8" fill="none">
+          <circle cx="24" cy="12" r="5" fill="white" opacity="0.9"/>
+          <circle cx="10" cy="36" r="5" fill="white" opacity="0.9"/>
+          <circle cx="38" cy="36" r="5" fill="white" opacity="0.9"/>
+          <line x1="24" y1="12" x2="10" y2="36" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="24" y1="12" x2="38" y2="36" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="10" y1="36" x2="38" y2="36" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="24" cy="24" r="3" fill="white"/>
+        </svg>
+      </div>
+      <h1 class="text-2xl font-black text-slate-900">Join <span class="bg-gradient-to-r from-emerald-600 to-violet-500 bg-clip-text text-transparent">CivicBridge</span></h1>
+      <p class="mt-1.5 text-sm text-slate-500">Connect challenges with solvers across universities &amp; industry.</p>
+    </div>
+
+    {# ── Form Card ── #}
+    <div class="rounded-2xl bg-white p-8 shadow-lg ring-1 ring-slate-200/60">
+
+      {% if form.non_field_errors %}
+      <div class="mb-5 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4">
+        <svg class="mt-0.5 h-4 w-4 flex-shrink-0 text-rose-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+        <span class="text-sm font-medium text-rose-700">{{ form.non_field_errors|striptags }}</span>
+      </div>
+      {% endif %}
+
+      <form method="post" novalidate class="space-y-5">
+        {% csrf_token %}
+
+        {# Username + Email #}
+        <div class="grid gap-4 sm:grid-cols-2">
+          {% with field=form.username %}
+          <div>
+            <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">Username <span class="text-rose-500">*</span></label>
+            <input type="text" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+              value="{{ field.value|default_if_none:'' }}"
+              placeholder="yourname"
+              class="w-full rounded-xl border {% if field.errors %}border-rose-400 bg-rose-50 focus:ring-rose-400/20{% else %}border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20{% endif %} bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 transition">
+            {% if field.errors %}<p class="mt-1 text-xs text-rose-600 font-medium">{{ field.errors|striptags }}</p>{% endif %}
+          </div>
+          {% endwith %}
+
+          {% with field=form.email %}
+          <div>
+            <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">Email <span class="text-rose-500">*</span></label>
+            <input type="email" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+              value="{{ field.value|default_if_none:'' }}"
+              placeholder="you@email.com"
+              class="w-full rounded-xl border {% if field.errors %}border-rose-400 bg-rose-50 focus:ring-rose-400/20{% else %}border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20{% endif %} bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 transition">
+            {% if field.errors %}<p class="mt-1 text-xs text-rose-600 font-medium">{{ field.errors|striptags }}</p>{% endif %}
+          </div>
+          {% endwith %}
+        </div>
+
+        {# First + Last name #}
+        <div class="grid gap-4 sm:grid-cols-2">
+          {% with field=form.first_name %}
+          <div>
+            <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">First Name</label>
+            <input type="text" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+              value="{{ field.value|default_if_none:'' }}"
+              placeholder="First"
+              class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition">
+            {% if field.errors %}<p class="mt-1 text-xs text-rose-600 font-medium">{{ field.errors|striptags }}</p>{% endif %}
+          </div>
+          {% endwith %}
+          {% with field=form.last_name %}
+          <div>
+            <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">Last Name</label>
+            <input type="text" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+              value="{{ field.value|default_if_none:'' }}"
+              placeholder="Last"
+              class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition">
+            {% if field.errors %}<p class="mt-1 text-xs text-rose-600 font-medium">{{ field.errors|striptags }}</p>{% endif %}
+          </div>
+          {% endwith %}
+        </div>
+
+        {# Role — visual card picker #}
+        <div>
+          <label class="mb-2 block text-sm font-semibold text-slate-700">I am joining as <span class="text-rose-500">*</span></label>
+          <div class="grid grid-cols-3 gap-2">
+            {% for val, label in form.fields.role.choices %}
+            {% if val != 'ADMIN' %}
+            <label class="role-card relative flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 p-3 text-center transition-all duration-150
+              {% if form.role.value == val %}border-emerald-500 bg-emerald-50{% else %}border-slate-200 bg-slate-50 hover:border-emerald-300{% endif %}">
+              <input type="radio" name="role" value="{{ val }}"
+                {% if form.role.value == val or not form.role.value and val == 'CITIZEN' %}checked{% endif %}
+                class="sr-only" onchange="updateRoleCards()">
+              <span class="text-2xl">
+                {% if val == 'CITIZEN' %}🌱
+                {% elif val == 'UNIVERSITY' %}🏛
+                {% elif val == 'INDUSTRY' %}🏭
+                {% endif %}
+              </span>
+              <span class="text-xs font-bold text-slate-700">
+                {% if val == 'CITIZEN' %}Citizen
+                {% elif val == 'UNIVERSITY' %}University
+                {% elif val == 'INDUSTRY' %}Industry{% endif %}
+              </span>
+            </label>
+            {% endif %}
+            {% endfor %}
+          </div>
+          {% if form.role.errors %}<p class="mt-1 text-xs text-rose-600 font-medium">{{ form.role.errors|striptags }}</p>{% endif %}
+        </div>
+
+        {# Organization #}
+        {% with field=form.organization %}
+        <div>
+          <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">Organization <span class="text-slate-400 font-normal text-xs">(optional)</span></label>
+          {{ field }}
+          {% if field.errors %}<p class="mt-1 text-xs text-rose-600 font-medium">{{ field.errors|striptags }}</p>{% endif %}
+        </div>
+        {% endwith %}
+
+        {# Title + Location #}
+        <div class="grid gap-4 sm:grid-cols-2">
+          {% with field=form.title %}
+          <div>
+            <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">Job Title <span class="text-slate-400 font-normal text-xs">(optional)</span></label>
+            {{ field }}
+            {% if field.errors %}<p class="mt-1 text-xs text-rose-600 font-medium">{{ field.errors|striptags }}</p>{% endif %}
+          </div>
+          {% endwith %}
+          {% with field=form.location %}
+          <div>
+            <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">Location <span class="text-slate-400 font-normal text-xs">(optional)</span></label>
+            {{ field }}
+            {% if field.errors %}<p class="mt-1 text-xs text-rose-600 font-medium">{{ field.errors|striptags }}</p>{% endif %}
+          </div>
+          {% endwith %}
+        </div>
+
+        {# Expertise #}
+        {% with field=form.expertise_tags %}
+        <div>
+          <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">Skills / Expertise</label>
+          {{ field }}
+          {% if field.errors %}<p class="mt-1 text-xs text-rose-600 font-medium">{{ field.errors|striptags }}</p>{% endif %}
+        </div>
+        {% endwith %}
+
+        {# Divider #}
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-px bg-slate-100"></div>
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Set Password</span>
+          <div class="flex-1 h-px bg-slate-100"></div>
+        </div>
+
+        {# Password requirements box #}
+        <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 px-4 py-3">
+          <p class="mb-2 text-xs font-bold text-emerald-700">Password must:</p>
+          <ul class="space-y-1">
+            <li class="flex items-center gap-2 text-xs text-slate-600">
+              <svg class="h-3.5 w-3.5 text-emerald-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              Be at least 8 characters long
+            </li>
+            <li class="flex items-center gap-2 text-xs text-slate-600">
+              <svg class="h-3.5 w-3.5 text-emerald-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              Not be similar to your username or email
+            </li>
+            <li class="flex items-center gap-2 text-xs text-slate-600">
+              <svg class="h-3.5 w-3.5 text-emerald-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              Not be entirely numeric (e.g. 12345678)
+            </li>
+            <li class="flex items-center gap-2 text-xs text-slate-600">
+              <svg class="h-3.5 w-3.5 text-emerald-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              Not be a commonly used password
+            </li>
+          </ul>
+        </div>
+
+        {# Password fields #}
+        <div class="grid gap-4 sm:grid-cols-2">
+          {% with field=form.password1 %}
+          <div>
+            <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">Password <span class="text-rose-500">*</span></label>
+            <input type="password" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+              placeholder="••••••••"
+              class="w-full rounded-xl border {% if field.errors %}border-rose-400 bg-rose-50 focus:ring-rose-400/20{% else %}border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20{% endif %} bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 transition">
+            {% if field.errors %}<p class="mt-1 text-xs text-rose-600 font-medium">{{ field.errors|striptags }}</p>{% endif %}
+          </div>
+          {% endwith %}
+
+          {% with field=form.password2 %}
+          <div>
+            <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">Confirm Password <span class="text-rose-500">*</span></label>
+            <input type="password" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+              placeholder="••••••••"
+              class="w-full rounded-xl border {% if field.errors %}border-rose-400 bg-rose-50 focus:ring-rose-400/20{% else %}border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20{% endif %} bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 transition">
+            {% if field.errors %}<p class="mt-1 text-xs text-rose-600 font-medium">{{ field.errors|striptags }}</p>{% endif %}
+          </div>
+          {% endwith %}
+        </div>
+
+        {# Submit #}
+        <button type="submit"
+          class="civic-btn-primary w-full rounded-xl px-6 py-3 text-sm font-bold text-white shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
+          Create Account →
+        </button>
+      </form>
+    </div>
+
+    {# Sign-in link #}
+    <p class="mt-5 text-center text-sm text-slate-500">
+      Already have an account?
+      <a href="{% url 'accounts:login' %}" class="font-semibold text-emerald-600 hover:underline">Sign in</a>
+    </p>
+  </div>
+</div>
+
+<script>
+function updateRoleCards() {
+  document.querySelectorAll('.role-card').forEach(function(card) {
+    var radio = card.querySelector('input[type="radio"]');
+    if (!radio) return;
+    if (radio.checked) {
+      card.classList.add('border-emerald-500', 'bg-emerald-50');
+      card.classList.remove('border-slate-200', 'bg-slate-50');
+    } else {
+      card.classList.remove('border-emerald-500', 'bg-emerald-50');
+      card.classList.add('border-slate-200', 'bg-slate-50');
+    }
+  });
+}
+document.addEventListener('DOMContentLoaded', updateRoleCards);
+</script>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block title %}Account — {{ account.display_name }} — CivicBridge{% endblock %}
+
+{% block content %}
+<div class="relative min-h-screen">
+  {# Decorative background #}
+  <div class="pointer-events-none absolute inset-0 overflow-hidden">
+    <div class="blob absolute -top-24 -right-24 h-72 w-72 bg-violet-100/40 blur-3xl"></div>
+    <div class="blob absolute bottom-0 left-0 h-64 w-64 bg-emerald-100/40 blur-3xl"></div>
+    <div class="absolute inset-0 mesh-pattern opacity-40"></div>
+  </div>
+
+  <div class="relative mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+
+    {# ── Hero Card ── #}
+    <div class="fade-up overflow-hidden rounded-3xl shadow-xl ring-1 ring-black/5">
+
+      {# Banner #}
+      <div class="hero-gradient relative overflow-hidden px-6 py-10 sm:px-8">
+        {# SVG civic pattern #}
+        <svg class="absolute right-0 top-0 h-full w-72 opacity-10" viewBox="0 0 300 200" fill="none">
+          <circle cx="250" cy="50"  r="80" fill="white"/>
+          <circle cx="50"  cy="160" r="50" fill="white"/>
+          <line x1="250" y1="50" x2="50" y2="160" stroke="white" stroke-width="2"/>
+          <circle cx="250" cy="50"  r="8" fill="white"/>
+          <circle cx="50"  cy="160" r="8" fill="white"/>
+          <circle cx="150" cy="105" r="12" fill="white" opacity="0.6"/>
+        </svg>
+
+        <div class="relative z-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
+          <div class="flex items-center gap-5">
+            {# Avatar #}
+            <div class="relative flex-shrink-0">
+              <div class="flex h-20 w-20 items-center justify-center rounded-2xl bg-white/20 text-2xl font-black text-white ring-2 ring-white/30 backdrop-blur-sm shadow-lg">
+                {{ account.initials }}
+              </div>
+              {% if account.is_verified %}
+              <div class="absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400 ring-2 ring-emerald-800">
+                <svg class="h-3.5 w-3.5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+              </div>
+              {% endif %}
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-emerald-400/25 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">● Signed In</span>
+                <span class="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-slate-300">{{ account.get_role_display }}</span>
+              </div>
+              <h1 class="mt-1.5 text-2xl font-black text-white">{{ account.display_name }}</h1>
+              <p class="mt-0.5 text-xs text-slate-300">
+                @{{ account.username }}
+                {% if account.title %} · {{ account.title }}{% endif %}
+                · Joined {{ account.date_joined|date:"M Y" }}
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="{% url 'accounts:profile' %}" class="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20 transition-colors">
+              Edit Profile
+            </a>
+            {% if account.is_staff or account.role == 'ADMIN' %}
+            <a href="{% url 'challenges:admin_dashboard' %}" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-400 transition-colors">
+              Admin Dashboard
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      {# ── Stats strip ── #}
+      <div class="grid grid-cols-3 divide-x divide-slate-100 border-b border-slate-100 bg-gradient-to-r from-emerald-50/60 via-white to-violet-50/40">
+        <div class="p-5 text-center">
+          <div class="text-2xl font-black text-emerald-600">{{ summary.challenges }}</div>
+          <div class="mt-0.5 text-xs font-semibold text-slate-500">Challenges</div>
+        </div>
+        <div class="p-5 text-center">
+          <div class="text-2xl font-black text-violet-600">{{ summary.proposals }}</div>
+          <div class="mt-0.5 text-xs font-semibold text-slate-500">Proposals</div>
+        </div>
+        <div class="p-5 text-center">
+          <div class="text-2xl font-black text-amber-500">{{ summary.bookmarks }}</div>
+          <div class="mt-0.5 text-xs font-semibold text-slate-500">Saved</div>
+        </div>
+      </div>
+
+      {# ── Details ── #}
+      <div class="bg-white p-6 sm:p-8">
+        <dl class="grid gap-3 sm:grid-cols-2">
+          {% with items="username:Username,email:Email Address,role:Role,organization:Organization,title:Title,location:Location" %}
+          <div class="fade-up fade-up-1 group flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/60 p-4 hover:border-emerald-100 hover:bg-emerald-50/30 transition-colors">
+            <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            </div>
+            <div class="min-w-0"><dt class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Username</dt><dd class="mt-0.5 text-sm font-bold text-slate-900 truncate">{{ account.username }}</dd></div>
+          </div>
+          <div class="fade-up fade-up-1 group flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/60 p-4 hover:border-emerald-100 hover:bg-emerald-50/30 transition-colors">
+            <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-600">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <div class="min-w-0"><dt class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Email</dt><dd class="mt-0.5 text-sm font-bold text-slate-900 truncate">{{ account.email|default:"Not provided" }}</dd></div>
+          </div>
+          <div class="fade-up fade-up-2 group flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/60 p-4 hover:border-emerald-100 hover:bg-emerald-50/30 transition-colors">
+            <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </div>
+            <div class="min-w-0"><dt class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Role</dt><dd class="mt-0.5 text-sm font-bold text-slate-900">{{ account.get_role_display }}</dd></div>
+          </div>
+          <div class="fade-up fade-up-2 group flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/60 p-4 hover:border-emerald-100 hover:bg-emerald-50/30 transition-colors">
+            <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Organization</dt>
+              <dd class="mt-0.5 text-sm font-bold text-slate-900">
+                {% if account.organization %}<a href="{% url 'accounts:organization_detail' account.organization.slug %}" class="text-emerald-600 hover:underline">{{ account.organization.name }}</a>{% else %}Independent{% endif %}
+              </dd>
+            </div>
+          </div>
+          {% if account.title %}
+          <div class="fade-up fade-up-3 group flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/60 p-4 hover:border-emerald-100 hover:bg-emerald-50/30 transition-colors">
+            <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <div class="min-w-0"><dt class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Title</dt><dd class="mt-0.5 text-sm font-bold text-slate-900 truncate">{{ account.title }}</dd></div>
+          </div>
+          {% endif %}
+          {% if account.location %}
+          <div class="fade-up fade-up-3 group flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/60 p-4 hover:border-emerald-100 hover:bg-emerald-50/30 transition-colors">
+            <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+            <div class="min-w-0"><dt class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Location</dt><dd class="mt-0.5 text-sm font-bold text-slate-900">{{ account.location }}</dd></div>
+          </div>
+          {% endif %}
+          {% endwith %}
+        </dl>
+
+        {% if account.expertise_list %}
+        <div class="mt-5">
+          <div class="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Expertise & Focus Areas</div>
+          <div class="flex flex-wrap gap-2">
+            {% for tag in account.expertise_list %}
+            <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-violet-100">{{ tag }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {# CTA buttons #}
+        <div class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-6">
+          <a href="{% url 'challenges:dashboard' %}" class="civic-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow-sm">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+            Open Workspace
+          </a>
+          <div class="flex gap-2">
+            <a href="{% url 'challenges:challenge_list' %}" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">Browse Challenges</a>
+            <a href="{% url 'challenges:challenge_create' %}" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors">+ Post Challenge</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

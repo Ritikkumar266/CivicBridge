@@ -1,0 +1,123 @@
+<article class="card-modern group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/75 bg-white p-6 shadow-[0_8px_30px_rgb(15,23,42,0.04)]">
+    <!-- Sleek Domain-Colored Top Accent Line -->
+    <div class="absolute inset-x-0 top-0 h-1
+        {% if challenge.category.icon == 'droplet' %}bg-gradient-to-r from-cyan-400 via-teal-500 to-emerald-500
+        {% elif challenge.category.icon == 'sun' %}bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500
+        {% elif challenge.category.icon == 'leaf' %}bg-gradient-to-r from-emerald-400 via-teal-500 to-cyan-500
+        {% elif challenge.category.icon == 'heart' %}bg-gradient-to-r from-rose-400 via-pink-500 to-violet-500
+        {% elif challenge.category.icon == 'truck' %}bg-gradient-to-r from-violet-500 via-purple-500 to-teal-400
+        {% else %}bg-gradient-to-r from-emerald-500 via-violet-500 to-amber-400{% endif %}">
+    </div>
+
+    <!-- Domain-Themed Tinted SVG Watermark on Back Side -->
+    <div aria-hidden="true" class="pointer-events-none absolute -bottom-5 -right-5 h-36 w-36 opacity-[0.07] transition-transform duration-500 group-hover:scale-110
+        {% if challenge.category.icon == 'droplet' %}text-teal-600
+        {% elif challenge.category.icon == 'sun' %}text-amber-500
+        {% elif challenge.category.icon == 'leaf' %}text-emerald-600
+        {% elif challenge.category.icon == 'heart' %}text-rose-500
+        {% else %}text-violet-600{% endif %}">
+        {% if challenge.category.icon == 'droplet' %}
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M50 12 C50 12, 22 48, 22 66 A28 28 0 0 0 78 66 C78 48, 50 12, 50 12 Z" />
+            <path d="M16 88 Q34 80 50 88 T84 88" />
+        </svg>
+        {% elif challenge.category.icon == 'sun' %}
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="50" cy="50" r="20" />
+            <path d="M50 10 V22 M50 78 V90 M10 50 H22 M78 50 H90 M22 22 L30 30 M70 70 L78 78 M78 22 L70 30 M30 70 L22 78" />
+        </svg>
+        {% elif challenge.category.icon == 'leaf' %}
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M82 18 C42 18, 20 44, 24 80 C60 84, 84 60, 82 18 Z" />
+            <path d="M24 80 C44 58, 62 40, 82 18" />
+        </svg>
+        {% elif challenge.category.icon == 'heart' %}
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 54 H30 L40 30 L54 72 L64 46 L72 54 H88" />
+            <circle cx="50" cy="50" r="38" stroke-dasharray="6 6" />
+        </svg>
+        {% elif challenge.category.icon == 'truck' %}
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="24" cy="76" r="10" />
+            <circle cx="76" cy="24" r="10" />
+            <circle cx="76" cy="76" r="10" />
+            <path d="M32 70 L68 30 M34 76 H66 M76 34 V66" stroke-dasharray="5 4" />
+        </svg>
+        {% else %}
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M50 14 A36 36 0 1 1 20 70" />
+            <path d="M20 54 V72 H38" />
+            <path d="M62 36 C48 36, 40 48, 42 62 C56 64, 66 54, 62 36 Z" />
+        </svg>
+        {% endif %}
+    </div>
+
+    <div class="relative pt-1">
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <span class="truncate rounded-full bg-emerald-50/90 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-600/10">
+                    {{ challenge.category.name }}
+                </span>
+                <span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset {{ challenge.urgency_badge_classes }}">
+                    {{ challenge.get_urgency_display }}
+                </span>
+            </div>
+
+            <div class="flex shrink-0 items-center gap-1.5">
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'challenges:challenge_bookmark' challenge.slug %}" data-ajax-bookmark>
+                    {% csrf_token %}
+                    <button type="submit" title="Save to workspace" class="flex h-8 w-8 items-center justify-center rounded-xl border transition {% if challenge.id in bookmarked_challenge_ids %}border-amber-200 bg-amber-50 text-amber-600 shadow-sm{% else %}border-slate-200/80 bg-slate-50/60 text-slate-400 hover:bg-white hover:text-slate-700{% endif %}">
+                        <svg class="h-3.5 w-3.5" fill="{% if challenge.id in bookmarked_challenge_ids %}currentColor{% else %}none{% endif %}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                        </svg>
+                    </button>
+                </form>
+
+                <form method="post" action="{% url 'challenges:challenge_vote' challenge.slug %}" data-ajax-vote>
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" title="Upvote priority" class="inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold transition {% if challenge.id in voted_challenge_ids %}border-emerald-600 bg-emerald-600 text-white shadow-sm hover:bg-emerald-700{% else %}border-slate-200/80 bg-slate-50/60 text-slate-700 hover:bg-white hover:border-emerald-200{% endif %}">
+                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+                        </svg>
+                        <span data-vote-count>{{ challenge.vote_count }}</span>
+                    </button>
+                </form>
+                {% else %}
+                <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="inline-flex h-8 items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-50/60 px-2.5 text-xs font-bold text-slate-600 hover:bg-white">
+                    <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+                    </svg>
+                    <span>{{ challenge.vote_count }}</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <a href="{% url 'challenges:challenge_detail' challenge.slug %}" class="mt-4 block">
+            <h3 class="text-[17px] font-extrabold leading-snug tracking-tight text-slate-900 transition-colors group-hover:text-emerald-700">
+                {{ challenge.title }}
+            </h3>
+            <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-500">
+                {{ challenge.summary }}
+            </p>
+        </a>
+    </div>
+
+    <div class="relative mt-6 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs">
+        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset {{ challenge.status_badge_classes }}">
+            {{ challenge.get_status_display }}
+        </span>
+        <div class="flex items-center gap-2 font-semibold text-slate-400">
+            <span class="inline-flex items-center gap-1 truncate max-w-[115px]">
+                <svg class="h-3 w-3 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                </svg>
+                {{ challenge.location }}
+            </span>
+            <span>&middot;</span>
+            <span class="text-slate-700">{{ challenge.solution_count }} proposal{{ challenge.solution_count|pluralize }}</span>
+        </div>
+    </div>
+</article>

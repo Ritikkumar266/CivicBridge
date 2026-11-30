@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard — CivicBridge{% endblock %}
+
+{% block content %}
+<div class="printed-blueprint min-h-screen">
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Top Header -->
+    <div class="hero-gradient relative overflow-hidden flex flex-col justify-between gap-4 rounded-3xl p-6 text-white shadow-lg sm:flex-row sm:items-center sm:p-8">
+        <div class="pointer-events-none absolute inset-0 printed-botanical opacity-25"></div>
+        <div class="relative z-10">
+            <span class="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 px-3 py-0.5 text-xs font-bold text-emerald-300">
+                Platform Administration
+            </span>
+            <h1 class="mt-2 text-2xl font-extrabold sm:text-3xl">Admin Control Center</h1>
+            <p class="mt-1 text-xs text-slate-400">Signed in as <strong class="text-white">{{ user.username }}</strong> &middot; Manage accounts, partner verification, challenges, and partnerships.</p>
+        </div>
+        <div class="relative z-10 flex flex-wrap gap-2.5">
+            <a href="/admin/" class="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20">
+                Django Admin DB
+            </a>
+            <a href="{% url 'accounts:account_info' %}" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-white hover:bg-teal-500">
+                My Account Info
+            </a>
+        </div>
+    </div>
+
+    <!-- KPI Grid -->
+    <div class="mt-6 grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Users</div>
+            <div class="mt-1 text-2xl font-extrabold text-slate-900">{{ metrics.users }}</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Organizations</div>
+            <div class="mt-1 text-2xl font-extrabold text-emerald-600">{{ metrics.organizations }}</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pending Verify</div>
+            <div class="mt-1 text-2xl font-extrabold text-amber-600">{{ metrics.unverified_orgs }}</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Challenges</div>
+            <div class="mt-1 text-2xl font-extrabold text-slate-900">{{ metrics.challenges }}</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Partnerships</div>
+            <div class="mt-1 text-2xl font-extrabold text-emerald-600">{{ metrics.partnerships }}</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Pledged</div>
+            <div class="mt-1 text-2xl font-extrabold text-emerald-700">${{ metrics.total_pledged|floatformat:0 }}</div>
+        </div>
+    </div>
+
+    <!-- Tabbed Moderation Sections -->
+    <div class="mt-8" data-tab-group>
+        <div class="mb-5 flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+            <button type="button" data-tab-target="admin-challenges" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white">Challenges ({{ challenges_list|length }})</button>
+            <button type="button" data-tab-target="admin-users" class="rounded-xl px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Users ({{ users_list|length }})</button>
+            <button type="button" data-tab-target="admin-orgs" class="rounded-xl px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Organizations ({{ organizations_list|length }})</button>
+            <button type="button" data-tab-target="admin-partnerships" class="rounded-xl px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Partnerships ({{ partnerships_list|length }})</button>
+        </div>
+
+        <!-- Challenges Moderation -->
+        <section id="admin-challenges" data-tab-panel class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+                    <thead class="bg-slate-50 font-bold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3.5">Challenge</th>
+                            <th class="px-4 py-3.5">Category</th>
+                            <th class="px-4 py-3.5">Status</th>
+                            <th class="px-4 py-3.5">Featured</th>
+                            <th class="px-5 py-3.5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for c in challenges_list %}
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="px-5 py-3.5">
+                                <a href="{% url 'challenges:challenge_detail' c.slug %}" class="font-bold text-slate-900 hover:text-emerald-600">{{ c.title }}</a>
+                                <div class="text-[11px] text-slate-400">By {{ c.author.username }} &middot; {{ c.vote_count }} votes &middot; {{ c.solution_count }} proposals</div>
+                            </td>
+                            <td class="px-4 py-3.5 text-slate-600">{{ c.category.name }}</td>
+                            <td class="px-4 py-3.5">
+                                <form method="post" action="{% url 'challenges:admin_update_challenge' c.pk %}" class="flex items-center gap-1.5">
+                                    {% csrf_token %}
+                                    <select name="status" class="rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold">
+                                        {% for val, label in challenge_statuses %}
+                                        <option value="{{ val }}" {% if c.status == val %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="rounded-lg bg-slate-900 px-2.5 py-1 font-bold text-white hover:bg-slate-700">Save</button>
+                                </form>
+                            </td>
+                            <td class="px-4 py-3.5">
+                                <form method="post" action="{% url 'challenges:admin_update_challenge' c.pk %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="toggle_featured">
+                                    <button type="submit" class="rounded-full px-2.5 py-0.5 font-bold {% if c.is_featured %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-500{% endif %}">
+                                        {% if c.is_featured %}Featured{% else %}Standard{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="px-5 py-3.5 text-right">
+                                <form method="post" action="{% url 'challenges:admin_update_challenge' c.pk %}" onsubmit="return confirm('Delete this challenge?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete">
+                                    <button type="submit" class="rounded-lg bg-rose-50 px-2.5 py-1 font-bold text-rose-600 hover:bg-rose-100">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Users Management -->
+        <section id="admin-users" data-tab-panel class="hidden overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+                    <thead class="bg-slate-50 font-bold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3.5">User</th>
+                            <th class="px-4 py-3.5">Email</th>
+                            <th class="px-4 py-3.5">Role</th>
+                            <th class="px-4 py-3.5">Organization</th>
+                            <th class="px-4 py-3.5">Joined</th>
+                            <th class="px-5 py-3.5 text-right">Verification</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for u in users_list %}
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="px-5 py-3.5">
+                                <div class="font-bold text-slate-900">{{ u.display_name }}</div>
+                                <div class="text-[11px] text-slate-400">@{{ u.username }}</div>
+                            </td>
+                            <td class="px-4 py-3.5 text-slate-600">{{ u.email|default:"—" }}</td>
+                            <td class="px-4 py-3.5">
+                                <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-inset {{ u.role_badge_classes }}">{{ u.get_role_display }}</span>
+                            </td>
+                            <td class="px-4 py-3.5 text-slate-600">{{ u.organization.name|default:"Independent" }}</td>
+                            <td class="px-4 py-3.5 text-slate-500">{{ u.date_joined|date:"M d, Y" }}</td>
+                            <td class="px-5 py-3.5 text-right">
+                                <form method="post" action="{% url 'challenges:admin_toggle_user_verify' u.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="rounded-full px-3 py-1 font-bold {% if u.is_verified %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+                                        {% if u.is_verified %}Verified{% else %}Verify{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Organizations Verification -->
+        <section id="admin-orgs" data-tab-panel class="hidden overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+                    <thead class="bg-slate-50 font-bold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3.5">Organization</th>
+                            <th class="px-4 py-3.5">Type</th>
+                            <th class="px-4 py-3.5">Location</th>
+                            <th class="px-4 py-3.5">Members</th>
+                            <th class="px-5 py-3.5 text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for org in organizations_list %}
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="px-5 py-3.5">
+                                <a href="{% url 'accounts:organization_detail' org.slug %}" class="font-bold text-slate-900 hover:text-emerald-600">{{ org.name }}</a>
+                            </td>
+                            <td class="px-4 py-3.5">
+                                <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-inset {{ org.type_badge_classes }}">{{ org.get_org_type_display }}</span>
+                            </td>
+                            <td class="px-4 py-3.5 text-slate-600">{{ org.location|default:"—" }}</td>
+                            <td class="px-4 py-3.5 text-slate-600">{{ org.member_count }}</td>
+                            <td class="px-5 py-3.5 text-right">
+                                <form method="post" action="{% url 'challenges:admin_toggle_org_verify' org.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="rounded-full px-3 py-1 font-bold {% if org.is_verified %}bg-emerald-100 text-emerald-700{% else %}bg-amber-100 text-amber-700{% endif %}">
+                                        {% if org.is_verified %}Verified{% else %}Approve{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Partnerships Oversight -->
+        <section id="admin-partnerships" data-tab-panel class="hidden overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+                    <thead class="bg-slate-50 font-bold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3.5">Partnership</th>
+                            <th class="px-4 py-3.5">University &amp; Industry</th>
+                            <th class="px-4 py-3.5">Progress</th>
+                            <th class="px-5 py-3.5 text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for p in partnerships_list %}
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="px-5 py-3.5">
+                                <a href="{% url 'challenges:partnership_detail' p.pk %}" class="font-bold text-slate-900 hover:text-emerald-600">{{ p.title }}</a>
+                                <div class="text-[11px] text-slate-400">{{ p.challenge.title }}</div>
+                            </td>
+                            <td class="px-4 py-3.5 text-slate-600">
+                                {{ p.lead_university.name|default:"Open" }} &times; {{ p.industry_partner.name|default:"Open" }}
+                            </td>
+                            <td class="px-4 py-3.5 font-bold text-emerald-700">{{ p.completion_percentage }}%</td>
+                            <td class="px-5 py-3.5 text-right">
+                                <form method="post" action="{% url 'challenges:admin_update_partnership' p.pk %}" class="inline-flex items-center gap-1.5">
+                                    {% csrf_token %}
+                                    <select name="status" class="rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold">
+                                        {% for val, label in partnership_statuses %}
+                                        <option value="{{ val }}" {% if p.status == val %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="rounded-lg bg-slate-900 px-2.5 py-1 font-bold text-white">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+</div>
+{% endblock %}

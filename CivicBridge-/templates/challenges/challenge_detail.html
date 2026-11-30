@@ -1,0 +1,373 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ challenge.title }} — CivicBridge{% endblock %}
+
+{% block content %}
+<div class="printed-blueprint min-h-screen">
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Breadcrumb -->
+    <nav class="mb-5 flex items-center gap-2 text-xs font-semibold text-slate-400">
+        <a href="{% url 'challenges:challenge_list' %}" class="hover:text-emerald-700">Challenges</a>
+        <span>/</span>
+        <span class="text-slate-600">{{ challenge.category.name }}</span>
+    </nav>
+
+    <!-- Clean Header Card with Printed Corner Motif -->
+    <div class="printed-card-corner rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+        <div class="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
+            <div class="max-w-3xl">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="rounded-full bg-emerald-50 px-3 py-0.5 text-xs font-bold text-emerald-700">{{ challenge.category.name }}</span>
+                    <span class="rounded-full px-3 py-0.5 text-xs font-bold ring-1 ring-inset {{ challenge.urgency_badge_classes }}">{{ challenge.get_urgency_display }}</span>
+                    <span class="rounded-full px-3 py-0.5 text-xs font-bold ring-1 ring-inset {{ challenge.status_badge_classes }}">{{ challenge.get_status_display }}</span>
+                </div>
+
+                <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{{ challenge.title }}</h1>
+                <p class="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">{{ challenge.summary }}</p>
+
+                <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-500">
+                    <span>By <strong class="text-slate-800">{{ challenge.author.display_name }}</strong></span>
+                    <span>&bull; {{ challenge.location }}</span>
+                    {% if challenge.target_beneficiaries %}<span>&bull; {{ challenge.target_beneficiaries }}</span>{% endif %}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'challenges:challenge_bookmark' challenge.slug %}" data-ajax-bookmark>
+                    {% csrf_token %}
+                    <button type="submit" title="Save challenge" class="flex h-10 w-10 items-center justify-center rounded-xl border transition {% if user_bookmarked_challenge %}border-amber-200 bg-amber-50 text-amber-600{% else %}border-slate-200 bg-white text-slate-400 hover:bg-slate-50{% endif %}">
+                        <svg class="h-4 w-4" fill="{% if user_bookmarked_challenge %}currentColor{% else %}none{% endif %}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                        </svg>
+                    </button>
+                </form>
+
+                <form method="post" action="{% url 'challenges:challenge_vote' challenge.slug %}" data-ajax-vote>
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-xs font-bold transition {% if user_voted_challenge %}border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700{% else %}border-slate-200 bg-white text-slate-700 hover:bg-slate-50{% endif %}">
+                        <span>&#9650;</span>
+                        <span data-vote-count>{{ challenge.vote_count }}</span>
+                    </button>
+                </form>
+                {% else %}
+                <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                    &#9650; {{ challenge.vote_count }}
+                </a>
+                {% endif %}
+
+                {% if user.is_authenticated and user.id == challenge.author_id or user.is_staff %}
+                <a href="{% url 'challenges:challenge_edit' challenge.slug %}" class="inline-flex h-10 items-center rounded-xl border border-slate-200 px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                    Edit
+                </a>
+                {% endif %}
+
+                <a href="{% url 'challenges:solution_create' challenge.slug %}" class="inline-flex h-10 items-center rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-sm hover:bg-emerald-700">
+                    + Propose Solution
+                </a>
+                <a href="{% url 'challenges:partnership_create' challenge.slug %}" class="inline-flex h-10 items-center rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-sm hover:bg-emerald-700">
+                    Form Partnership
+                </a>
+            </div>
+        </div>
+
+        <!-- 5-Stage Lifecycle Stepper -->
+        <div class="mt-6 grid grid-cols-5 gap-2 border-t border-slate-100 pt-5 text-center text-[11px] font-bold">
+            {% with st=challenge.status %}
+            <div class="rounded-xl py-2 {% if st == 'OPEN' %}bg-emerald-700 text-white{% else %}bg-emerald-50 text-emerald-700{% endif %}">1. Open</div>
+            <div class="rounded-xl py-2 {% if st == 'IN_REVIEW' %}bg-emerald-700 text-white{% elif st in 'MATCHED,IN_PROGRESS,PILOTING,RESOLVED' %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-400{% endif %}">2. Review</div>
+            <div class="rounded-xl py-2 {% if st == 'MATCHED' or st == 'IN_PROGRESS' %}bg-emerald-700 text-white{% elif st in 'PILOTING,RESOLVED' %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-400{% endif %}">3. Matched</div>
+            <div class="rounded-xl py-2 {% if st == 'PILOTING' %}bg-emerald-700 text-white{% elif st == 'RESOLVED' %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-400{% endif %}">4. Pilot</div>
+            <div class="rounded-xl py-2 {% if st == 'RESOLVED' %}bg-emerald-600 text-white{% else %}bg-slate-100 text-slate-400{% endif %}">5. Solved</div>
+            {% endwith %}
+        </div>
+    </div>
+
+    <!-- Main Tabbed Workspace + Clean Sidebar -->
+    <div class="mt-8 grid gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-8" data-tab-group>
+            <!-- Clean Tab Bar -->
+            <div class="mb-5 flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+                <button type="button" data-tab-target="tab-overview" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white transition">Overview</button>
+                <button type="button" data-tab-target="tab-solutions" class="rounded-xl px-4 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100">Solutions ({{ solutions|length }})</button>
+                <button type="button" data-tab-target="tab-match" class="rounded-xl px-4 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100">Smart Match</button>
+                <button type="button" data-tab-target="tab-partnerships" class="rounded-xl px-4 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100">Partnerships ({{ partnerships|length }})</button>
+                <button type="button" data-tab-target="tab-discussion" class="rounded-xl px-4 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100">Discussion ({{ comments|length }})</button>
+            </div>
+
+            <!-- Tab 1: Overview -->
+            <section id="tab-overview" data-tab-panel class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+                {% if challenge.cover_image %}
+                <img src="{{ challenge.cover_image.url }}" alt="{{ challenge.title }}" class="mb-6 max-h-72 w-full rounded-2xl object-cover">
+                {% endif %}
+                <h2 class="text-base font-extrabold text-slate-900">Problem Statement</h2>
+                <p class="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">{{ challenge.problem_statement }}</p>
+
+                <div class="mt-6 rounded-2xl border border-emerald-200/70 bg-emerald-50/50 p-5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Expected Impact Metrics</h3>
+                    <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-emerald-950">{{ challenge.impact_metrics }}</p>
+                </div>
+
+                {% if challenge.tag_list %}
+                <div class="mt-5 flex flex-wrap gap-2">
+                    {% for tag in challenge.tag_list %}
+                    <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">#{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- Tab 2: Solutions -->
+            <section id="tab-solutions" data-tab-panel class="hidden space-y-4">
+                {% for sol in solutions %}
+                <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-inset {{ sol.status_badge_classes }}">{{ sol.get_status_display }}</span>
+                                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">TRL {{ sol.trl_level }}/9</span>
+                                {% if sol.organization %}
+                                <a href="{% url 'accounts:organization_detail' sol.organization.slug %}" class="text-xs font-bold text-emerald-700 hover:underline">{{ sol.organization.name }}</a>
+                                {% endif %}
+                            </div>
+                            <h3 class="mt-2.5 text-base font-extrabold text-slate-900">{{ sol.title }}</h3>
+                            <p class="mt-0.5 text-xs text-slate-500">By {{ sol.author.display_name }} &middot; {{ sol.expected_timeline }}{% if sol.estimated_budget %} &middot; ${{ sol.estimated_budget|floatformat:0 }}{% endif %}</p>
+                        </div>
+
+                        {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'challenges:solution_vote' sol.pk %}" data-ajax-vote>
+                            {% csrf_token %}
+                            <button type="submit" class="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold {% if sol.id in voted_solution_ids %}border-emerald-600 bg-emerald-600 text-white{% else %}border-slate-200 bg-white text-slate-700{% endif %}">
+                                &#9650; <span data-vote-count>{{ sol.vote_count }}</span>
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600">&#9650; {{ sol.vote_count }}</span>
+                        {% endif %}
+                    </div>
+
+                    <p class="mt-3 text-sm text-slate-600">{{ sol.approach_summary }}</p>
+                    <details class="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+                        <summary class="cursor-pointer font-bold text-slate-800">Technical Methodology</summary>
+                        <p class="mt-2 whitespace-pre-line">{{ sol.methodology }}</p>
+                    </details>
+
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                        <a href="{% url 'challenges:partnership_create' challenge.slug %}?solution={{ sol.pk }}" class="text-xs font-bold text-emerald-700 hover:underline">+ Form Partnership on This &rarr;</a>
+                        {% if can_curate_solutions %}
+                        <form method="post" action="{% url 'challenges:solution_status' sol.pk %}" class="flex items-center gap-2">
+                            {% csrf_token %}
+                            <select name="status" class="rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold">
+                                {% for val, label in solution_statuses %}
+                                <option value="{{ val }}" {% if sol.status == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-bold text-white">Save</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
+                    <p class="text-sm font-semibold text-slate-700">No proposals submitted yet.</p>
+                    <a href="{% url 'challenges:solution_create' challenge.slug %}" class="mt-3 inline-flex rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Submit First Proposal</a>
+                </div>
+                {% endfor %}
+            </section>
+
+            <!-- Tab 3: Smart Matchmaking (Advanced Feature) -->
+            <section id="tab-match" data-tab-panel class="hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-violet-700">AI Smart Matchmaking</span>
+                        <h2 class="mt-2 text-lg font-extrabold text-slate-900">Recommended Universities &amp; Industry Partners</h2>
+                        <p class="mt-0.5 text-xs text-slate-500">Ranked by domain alignment, capabilities, and regional relevance.</p>
+                    </div>
+                </div>
+
+                {% if ai_brief %}
+                <div class="mt-5 rounded-2xl border border-violet-200/70 bg-gradient-to-br from-violet-50/70 via-purple-50/50 to-emerald-50/60 p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-violet-700">&#10024; {{ ai_brief.headline }}</div>
+                        <button id="ai-analyze-challenge-btn" data-challenge-slug="{{ challenge.slug }}" type="button" class="civic-btn-primary rounded-xl px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm">
+                            &#10024; Run AI Feasibility &amp; Risk Analysis
+                        </button>
+                    </div>
+                    <p class="mt-1.5 text-xs leading-relaxed text-slate-700">{{ ai_brief.rationale }}</p>
+                    <ul class="mt-3 space-y-1">
+                        {% for step in ai_brief.roadmap %}
+                        <li class="text-xs font-semibold text-slate-700">&bull; {{ step }}</li>
+                        {% endfor %}
+                    </ul>
+                    <div id="ai-feasibility-result" class="mt-4 hidden rounded-xl border border-emerald-200 bg-white/90 p-4 text-xs text-slate-700"></div>
+                </div>
+                {% endif %}
+
+                <div class="mt-6 grid gap-6 md:grid-cols-2">
+                    <div>
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Top University Labs</h3>
+                        <div class="mt-3 space-y-3">
+                            {% for item in recommended_partners.universities %}
+                            <div class="rounded-2xl border border-slate-200 p-4">
+                                <div class="flex items-center justify-between gap-2">
+                                    <a href="{% url 'accounts:organization_detail' item.organization.slug %}" class="text-sm font-bold text-slate-900 hover:text-emerald-700">{{ item.organization.name }}</a>
+                                    <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700">{{ item.score }}% Match</span>
+                                </div>
+                                <p class="mt-1 text-xs text-slate-500">{{ item.organization.location }}</p>
+                                <div class="mt-2 flex flex-wrap gap-1">
+                                    {% for reason in item.reasons %}
+                                    <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{{ reason }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Top Industry Sponsors</h3>
+                        <div class="mt-3 space-y-3">
+                            {% for item in recommended_partners.industries %}
+                            <div class="rounded-2xl border border-slate-200 p-4">
+                                <div class="flex items-center justify-between gap-2">
+                                    <a href="{% url 'accounts:organization_detail' item.organization.slug %}" class="text-sm font-bold text-slate-900 hover:text-emerald-600">{{ item.organization.name }}</a>
+                                    <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700">{{ item.score }}% Match</span>
+                                </div>
+                                <p class="mt-1 text-xs text-slate-500">{{ item.organization.location }}</p>
+                                <div class="mt-2 flex flex-wrap gap-1">
+                                    {% for reason in item.reasons %}
+                                    <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{{ reason }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 4: Partnerships -->
+            <section id="tab-partnerships" data-tab-panel class="hidden space-y-4">
+                {% for p in partnerships %}
+                <a href="{% url 'challenges:partnership_detail' p.pk %}" class="block rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition hover:border-emerald-300">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ring-inset {{ p.status_badge_classes }}">{{ p.get_status_display }}</span>
+                        <span class="text-xs font-bold text-emerald-700">{{ p.completion_percentage }}% milestones done</span>
+                    </div>
+                    <h3 class="mt-3 text-base font-extrabold text-slate-900">{{ p.title }}</h3>
+                    <p class="mt-1 text-xs text-slate-500">{{ p.resource_commitment }}</p>
+                    <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div class="h-full rounded-full bg-emerald-500" style="width: {{ p.completion_percentage }}%"></div>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
+                    <p class="text-sm font-semibold text-slate-700">No active partnerships yet.</p>
+                    <a href="{% url 'challenges:partnership_create' challenge.slug %}" class="mt-3 inline-flex rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Launch Partnership</a>
+                </div>
+                {% endfor %}
+            </section>
+
+            <!-- Tab 5: Discussion -->
+            <section id="tab-discussion" data-tab-panel class="hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+                {% if user.is_authenticated %}
+                <form method="post" class="space-y-3">
+                    {% csrf_token %}
+                    {{ comment_form.body }}
+                    <div class="flex justify-end">
+                        <button type="submit" name="submit_comment" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800">Post Comment</button>
+                    </div>
+                </form>
+                {% else %}
+                <p class="text-sm text-slate-500"><a href="{% url 'accounts:login' %}?next={{ request.path }}" class="font-bold text-emerald-700 hover:underline">Sign in</a> to join the discussion.</p>
+                {% endif %}
+
+                <div class="mt-6 space-y-3">
+                    {% for comment in comments %}
+                    <div class="rounded-2xl bg-slate-50 p-4">
+                        <div class="flex items-center gap-2 text-xs">
+                            <strong class="text-slate-900">{{ comment.author.display_name }}</strong>
+                            <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset {{ comment.author.role_badge_classes }}">{{ comment.author.get_role_display }}</span>
+                            <span class="text-slate-400">{{ comment.created_at|date:"M d, Y" }}</span>
+                        </div>
+                        <p class="mt-1.5 text-sm text-slate-700">{{ comment.body }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-slate-400">No comments yet.</p>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <!-- Clean Sidebar -->
+        <aside class="space-y-5 lg:col-span-4">
+            <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Co-Funding &amp; Grants</h3>
+                    {% if user.is_authenticated %}
+                    <button type="button" data-open-pledge class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100">
+                        + Pledge
+                    </button>
+                    {% endif %}
+                </div>
+                <div class="mt-3 flex items-baseline justify-between">
+                    <span class="text-2xl font-extrabold text-slate-900">${{ challenge.funding_pledged|floatformat:0 }}</span>
+                    {% if challenge.funding_goal > 0 %}
+                    <span class="text-xs font-semibold text-slate-400">of ${{ challenge.funding_goal|floatformat:0 }} goal</span>
+                    {% endif %}
+                </div>
+                {% if challenge.funding_goal > 0 %}
+                <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div class="h-full rounded-full bg-gradient-to-r from-emerald-600 to-violet-500" style="width: {{ challenge.funding_progress_pct }}%"></div>
+                </div>
+                {% endif %}
+
+                {% if pledges %}
+                <div class="mt-4 space-y-2 border-t border-slate-100 pt-3">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Recent Pledges</div>
+                    {% for pledge in pledges %}
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="truncate font-semibold text-slate-700">{{ pledge.organization.name|default:pledge.sponsor.display_name }}</span>
+                        <span class="font-bold text-emerald-700">+${{ pledge.amount|floatformat:0 }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</div>
+
+<!-- Pledge Funding Modal -->
+{% if user.is_authenticated %}
+<div id="pledge-modal" class="fixed inset-0 z-50 hidden">
+    <div data-close-pledge class="fixed inset-0 bg-slate-950/50 backdrop-blur-sm"></div>
+    <div class="relative mx-auto mt-24 max-w-md px-4">
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-slate-900">Pledge Pilot Funding</h3>
+                <button type="button" data-close-pledge class="text-xl text-slate-400 hover:text-slate-700">&times;</button>
+            </div>
+            <p class="mt-1 text-xs text-slate-500">Commit grant funding or equipment value toward this challenge.</p>
+            <form method="post" action="{% url 'challenges:challenge_pledge' challenge.slug %}" class="mt-5 space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="mb-1 block text-xs font-bold text-slate-700">Amount (USD)</label>
+                    {{ pledge_form.amount }}
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs font-bold text-slate-700">Commitment Note</label>
+                    {{ pledge_form.note }}
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-pledge class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600">Cancel</button>
+                    <button type="submit" class="rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white hover:bg-emerald-700">Confirm Pledge</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+</div>
+{% endblock %}

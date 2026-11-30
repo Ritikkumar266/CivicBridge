@@ -1,0 +1,462 @@
+{% extends 'base.html' %}
+{% block title %}My Workspace — CivicBridge{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/30 to-emerald-50/20">
+
+  {# ───── HERO PROFILE STRIP ───── #}
+  <div class="hero-gradient relative overflow-hidden">
+    {# Civic SVG watermark #}
+    <svg class="absolute right-0 top-0 h-full w-96 opacity-10" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="320" cy="80" r="120" fill="white"/>
+      <circle cx="80" cy="220" r="80" fill="white"/>
+      <path d="M80 80 Q200 20 320 80 Q380 160 320 220 Q200 280 80 220 Q20 160 80 80Z" stroke="white" stroke-width="3" fill="none"/>
+      <circle cx="80" cy="80" r="8" fill="white"/>
+      <circle cx="320" cy="80" r="8" fill="white"/>
+      <circle cx="200" cy="150" r="12" fill="white"/>
+      <line x1="80" y1="80" x2="200" y2="150" stroke="white" stroke-width="2"/>
+      <line x1="320" y1="80" x2="200" y2="150" stroke="white" stroke-width="2"/>
+      <line x1="80" y1="220" x2="200" y2="150" stroke="white" stroke-width="2"/>
+      <line x1="320" y1="220" x2="200" y2="150" stroke="white" stroke-width="2"/>
+    </svg>
+
+    <div class="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div class="flex flex-col items-start gap-6 lg:flex-row lg:items-center lg:justify-between">
+        {# Avatar + Info #}
+        <div class="flex items-center gap-5">
+          <div class="relative flex-shrink-0">
+            <div class="flex h-20 w-20 items-center justify-center rounded-full bg-white/20 ring-4 ring-white/40 text-2xl font-black text-white backdrop-blur-sm">
+              {{ user.initials }}
+            </div>
+            {% if user.is_verified %}
+            <div class="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400 ring-2 ring-emerald-700">
+              <svg class="h-3.5 w-3.5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            </div>
+            {% endif %}
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full bg-white/20 px-3 py-0.5 text-xs font-bold text-white backdrop-blur-sm ring-1 ring-white/30">{{ user.get_role_display }}</span>
+              {% if user.organization %}
+              <a href="{% url 'accounts:organization_detail' user.organization.slug %}" class="rounded-full bg-white/10 px-3 py-0.5 text-xs font-semibold text-white/90 hover:bg-white/20 transition-colors ring-1 ring-white/20">
+                🏛 {{ user.organization.name }}
+              </a>
+              {% endif %}
+            </div>
+            <h1 class="mt-1.5 text-2xl font-black text-white">{{ user.display_name }}</h1>
+            <p class="mt-0.5 text-sm text-slate-300">
+              {% if user.title %}{{ user.title }} &middot; {% endif %}
+              Joined {{ user.date_joined|date:"M Y" }}
+              {% if user.location %} &middot; 📍 {{ user.location }}{% endif %}
+            </p>
+          </div>
+        </div>
+
+        {# Inline Stats #}
+        <div class="flex flex-wrap items-center gap-4 lg:gap-6">
+          <div class="text-center">
+            <div class="text-2xl font-black text-white">{{ my_challenges|length }}</div>
+            <div class="text-xs font-medium text-slate-300">Challenges</div>
+          </div>
+          <div class="hidden h-10 w-px bg-white/20 lg:block"></div>
+          <div class="text-center">
+            <div class="text-2xl font-black text-white">{{ total_solutions }}</div>
+            <div class="text-xs font-medium text-slate-300">Proposals</div>
+          </div>
+          <div class="hidden h-10 w-px bg-white/20 lg:block"></div>
+          <div class="text-center">
+            <div class="text-2xl font-black text-white">{{ my_partnerships|length }}</div>
+            <div class="text-xs font-medium text-slate-300">Partnerships</div>
+          </div>
+          <div class="hidden h-10 w-px bg-white/20 lg:block"></div>
+          <div class="text-center">
+            <div class="text-2xl font-black text-white">{{ total_endorsements }}</div>
+            <div class="text-xs font-medium text-slate-300">Endorsements</div>
+          </div>
+        </div>
+
+        {# CTA Buttons #}
+        <div class="flex flex-wrap gap-2.5">
+          <a href="{% url 'challenges:challenge_create' %}" class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-emerald-700 shadow-lg hover:bg-emerald-50 transition-all duration-200">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+            New Challenge
+          </a>
+          <a href="{% url 'accounts:profile' %}" class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-5 py-2.5 text-sm font-bold text-white hover:bg-white/20 transition-all duration-200 ring-1 ring-white/30">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            Edit Profile
+          </a>
+        </div>
+      </div>
+
+      {# Expertise tags #}
+      {% if user.expertise_list %}
+      <div class="mt-5 flex flex-wrap gap-2">
+        {% for tag in user.expertise_list %}
+        <span class="rounded-full bg-white/10 px-3 py-0.5 text-xs font-medium text-white/80 ring-1 ring-white/20">{{ tag }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ───── MAIN CONTENT ───── #}
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="grid gap-8 lg:grid-cols-12">
+
+      {# ══════════ LEFT COLUMN (8 cols) ══════════ #}
+      <div class="lg:col-span-8 space-y-8">
+
+        {# ─── TABBED WORK SECTIONS ─── #}
+        <div class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/60" data-tab-group="main">
+          {# Tab nav #}
+          <div class="border-b border-slate-100 bg-slate-50/60">
+            <nav class="flex gap-0 overflow-x-auto">
+              <button data-tab-target="tab-challenges" class="flex-shrink-0 border-b-2 border-emerald-600 px-6 py-4 text-sm font-semibold text-emerald-700 transition-colors" onclick="switchTab(this,'main')">
+                <span class="flex items-center gap-2">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                  My Challenges
+                  {% if my_challenges %}<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">{{ my_challenges|length }}</span>{% endif %}
+                </span>
+              </button>
+              <button data-tab-target="tab-proposals" class="flex-shrink-0 border-b-2 border-transparent px-6 py-4 text-sm font-semibold text-slate-500 hover:text-slate-800 transition-colors" onclick="switchTab(this,'main')">
+                <span class="flex items-center gap-2">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                  Proposals
+                  {% if my_proposals %}<span class="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-bold text-violet-700">{{ my_proposals|length }}</span>{% endif %}
+                </span>
+              </button>
+              <button data-tab-target="tab-partnerships" class="flex-shrink-0 border-b-2 border-transparent px-6 py-4 text-sm font-semibold text-slate-500 hover:text-slate-800 transition-colors" onclick="switchTab(this,'main')">
+                <span class="flex items-center gap-2">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                  Partnerships
+                  {% if my_partnerships %}<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">{{ my_partnerships|length }}</span>{% endif %}
+                </span>
+              </button>
+              <button data-tab-target="tab-suggested" class="flex-shrink-0 border-b-2 border-transparent px-6 py-4 text-sm font-semibold text-slate-500 hover:text-slate-800 transition-colors" onclick="switchTab(this,'main')">
+                <span class="flex items-center gap-2">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                  Suggested
+                </span>
+              </button>
+            </nav>
+          </div>
+
+          {# ── Tab: My Challenges ── #}
+          <div id="tab-challenges" data-tab-panel class="p-6">
+            {% if my_challenges %}
+            <div class="space-y-3">
+              {% for c in my_challenges %}
+              <a href="{% url 'challenges:challenge_detail' c.slug %}" class="group flex items-start justify-between gap-4 rounded-xl border border-slate-100 p-4 hover:border-emerald-200 hover:bg-emerald-50/40 transition-all duration-150">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span class="rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ring-inset {{ c.status_badge_classes }}">{{ c.get_status_display }}</span>
+                    {% if c.is_featured %}<span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 ring-1 ring-amber-200">⭐ Featured</span>{% endif %}
+                    <span class="text-[11px] font-medium text-slate-400">{{ c.category.name }}</span>
+                  </div>
+                  <p class="font-semibold text-slate-900 group-hover:text-emerald-700 transition-colors line-clamp-1">{{ c.title }}</p>
+                  <p class="mt-0.5 text-xs text-slate-500 line-clamp-1">{{ c.summary }}</p>
+                </div>
+                <div class="flex flex-shrink-0 items-center gap-4 text-right">
+                  <div>
+                    <div class="text-base font-black text-emerald-600">{{ c.vote_count }}</div>
+                    <div class="text-[10px] text-slate-400 font-medium">votes</div>
+                  </div>
+                  <div>
+                    <div class="text-base font-black text-emerald-600">{{ c.solution_count }}</div>
+                    <div class="text-[10px] text-slate-400 font-medium">proposals</div>
+                  </div>
+                  <svg class="h-4 w-4 text-slate-300 group-hover:text-emerald-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+              </a>
+              {% endfor %}
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100">
+              <a href="{% url 'challenges:challenge_create' %}" class="inline-flex items-center gap-2 text-sm font-semibold text-emerald-600 hover:text-emerald-800 transition-colors">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                Post a new challenge
+              </a>
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center py-12 text-center">
+              <svg class="h-16 w-16 text-slate-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+              <p class="text-slate-500 font-medium">No challenges posted yet</p>
+              <p class="mt-1 text-sm text-slate-400">Be the first to surface a societal challenge for collaboration.</p>
+              <a href="{% url 'challenges:challenge_create' %}" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors shadow-sm">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                Post a Challenge
+              </a>
+            </div>
+            {% endif %}
+          </div>
+
+          {# ── Tab: My Proposals ── #}
+          <div id="tab-proposals" data-tab-panel class="hidden p-6">
+            {% if my_proposals %}
+            <div class="space-y-3">
+              {% for sol in my_proposals %}
+              <a href="{% url 'challenges:challenge_detail' sol.challenge.slug %}" class="group flex items-start justify-between gap-4 rounded-xl border border-slate-100 p-4 hover:border-violet-200 hover:bg-violet-50/40 transition-all duration-150">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span class="rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ring-inset {{ sol.status_badge_classes }}">{{ sol.get_status_display }}</span>
+                    <span class="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-bold text-violet-700 ring-1 ring-violet-200">TRL {{ sol.trl_level }}/9</span>
+                  </div>
+                  <p class="font-semibold text-slate-900 group-hover:text-violet-700 transition-colors line-clamp-1">{{ sol.title }}</p>
+                  <p class="mt-0.5 text-xs text-slate-400 line-clamp-1">↳ {{ sol.challenge.title }}</p>
+                </div>
+                <div class="flex flex-shrink-0 items-center gap-3">
+                  <div class="text-right">
+                    <div class="text-base font-black text-violet-600">{{ sol.vote_count }}</div>
+                    <div class="text-[10px] text-slate-400 font-medium">votes</div>
+                  </div>
+                  <svg class="h-4 w-4 text-slate-300 group-hover:text-violet-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+              </a>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center py-12 text-center">
+              <svg class="h-16 w-16 text-violet-200 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              <p class="text-slate-500 font-medium">No proposals yet</p>
+              <p class="mt-1 text-sm text-slate-400">Browse open challenges and submit your first solution proposal.</p>
+              <a href="{% url 'challenges:challenge_list' %}" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-violet-700 transition-colors shadow-sm">
+                Browse Challenges
+              </a>
+            </div>
+            {% endif %}
+          </div>
+
+          {# ── Tab: Active Partnerships ── #}
+          <div id="tab-partnerships" data-tab-panel class="hidden p-6">
+            {% if my_partnerships %}
+            <div class="space-y-4">
+              {% for p in my_partnerships %}
+              <div class="relative overflow-hidden rounded-xl border border-slate-100 p-5 hover:border-emerald-200 hover:shadow-sm transition-all duration-150">
+                {# Category watermark #}
+                <svg class="absolute -right-4 -top-4 h-24 w-24 text-emerald-50" viewBox="0 0 100 100" fill="currentColor">
+                  <circle cx="50" cy="50" r="40"/>
+                  <circle cx="50" cy="30" r="8" fill="white" opacity="0.6"/>
+                  <circle cx="30" cy="62" r="8" fill="white" opacity="0.6"/>
+                  <circle cx="70" cy="62" r="8" fill="white" opacity="0.6"/>
+                  <line x1="50" y1="30" x2="30" y2="62" stroke="white" stroke-width="2" opacity="0.4"/>
+                  <line x1="50" y1="30" x2="70" y2="62" stroke="white" stroke-width="2" opacity="0.4"/>
+                  <line x1="30" y1="62" x2="70" y2="62" stroke="white" stroke-width="2" opacity="0.4"/>
+                </svg>
+
+                <div class="relative">
+                  <div class="flex items-start justify-between gap-3 mb-3">
+                    <div>
+                      <a href="{% url 'challenges:partnership_detail' p.pk %}" class="font-bold text-slate-900 hover:text-emerald-700 transition-colors">{{ p.title }}</a>
+                      <p class="mt-0.5 text-xs text-slate-500">↳ {{ p.challenge.title }}</p>
+                    </div>
+                    <span class="flex-shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-inset
+                      {% if p.status == 'ACTIVE' %}bg-emerald-50 text-emerald-700 ring-emerald-200
+                      {% elif p.status == 'PROPOSAL' %}bg-teal-50 text-teal-700 ring-teal-200
+                      {% elif p.status == 'COMPLETED' %}bg-slate-100 text-slate-600 ring-slate-200
+                      {% else %}bg-amber-50 text-amber-700 ring-amber-200{% endif %}">
+                      {{ p.get_status_display }}
+                    </span>
+                  </div>
+
+                  {# Partners line #}
+                  <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
+                    {% if p.lead_university %}<span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700 font-medium">🏛 {{ p.lead_university.name }}</span>{% endif %}
+                    {% if p.industry_partner %}<span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700 font-medium">🏢 {{ p.industry_partner.name }}</span>{% endif %}
+                    {% if p.civic_partner %}<span class="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-amber-700 font-medium">🌐 {{ p.civic_partner.name }}</span>{% endif %}
+                  </div>
+
+                  {# Milestone progress bar #}
+                  {% with total=p.milestones.count done=p.milestones.filter.count pct=p.completion_percentage %}
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-[11px] font-semibold text-slate-500">Progress</span>
+                      <span class="text-[11px] font-bold text-emerald-600">{{ pct }}%</span>
+                    </div>
+                    <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-500" style="width:{{ pct }}%"></div>
+                    </div>
+                  </div>
+                  {% endwith %}
+
+                  <div class="mt-3 flex items-center justify-between">
+                    <span class="text-[11px] text-slate-400">{{ p.milestones.count }} milestone{{ p.milestones.count|pluralize }}</span>
+                    <a href="{% url 'challenges:partnership_detail' p.pk %}" class="text-xs font-semibold text-emerald-600 hover:text-emerald-800 transition-colors">View details →</a>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center py-12 text-center">
+              <svg class="h-16 w-16 text-emerald-200 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+              <p class="text-slate-500 font-medium">No partnerships yet</p>
+              <p class="mt-1 text-sm text-slate-400">Join or create a university-industry collaboration.</p>
+              <a href="{% url 'challenges:partnership_list' %}" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors shadow-sm">Browse Partnerships</a>
+            </div>
+            {% endif %}
+          </div>
+
+          {# ── Tab: Suggested for You ── #}
+          <div id="tab-suggested" data-tab-panel class="hidden p-6">
+            {% if suggested_challenges %}
+            <p class="mb-4 text-sm text-slate-500">Open challenges you haven't yet explored — dive in and make an impact.</p>
+            <div class="grid gap-3 sm:grid-cols-2">
+              {% for c in suggested_challenges %}
+              <a href="{% url 'challenges:challenge_detail' c.slug %}" class="group flex flex-col justify-between gap-3 rounded-xl border border-slate-100 p-4 hover:border-emerald-200 hover:bg-emerald-50/40 transition-all duration-150">
+                <div>
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ring-inset {{ c.status_badge_classes }}">{{ c.get_status_display }}</span>
+                    <span class="text-[11px] text-slate-400">{{ c.category.name }}</span>
+                  </div>
+                  <p class="text-sm font-semibold text-slate-900 group-hover:text-emerald-700 transition-colors line-clamp-2">{{ c.title }}</p>
+                  <p class="mt-1 text-xs text-slate-500 line-clamp-2">{{ c.summary }}</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-slate-400 mt-1">
+                  <span>👍 {{ c.vote_count }}</span>
+                  <span>💡 {{ c.solution_count }}</span>
+                  <span>📍 {{ c.location }}</span>
+                </div>
+              </a>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center py-10 text-center">
+              <svg class="h-16 w-16 text-slate-200 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+              <p class="text-slate-500 font-medium">You're all caught up!</p>
+              <p class="mt-1 text-sm text-slate-400">You've engaged with all available open challenges. Great work!</p>
+            </div>
+            {% endif %}
+          </div>
+        </div>{# /tabbed card #}
+
+      </div>{# /left col #}
+
+      {# ══════════ RIGHT SIDEBAR (4 cols) ══════════ #}
+      <aside class="lg:col-span-4 space-y-6">
+
+        {# ─── Quick Actions ─── #}
+        <div class="hero-gradient rounded-2xl p-5 shadow-lg ring-1 ring-white/10">
+          <h3 class="mb-4 text-sm font-bold text-slate-300 uppercase tracking-wide">Quick Actions</h3>
+          <div class="space-y-2.5">
+            <a href="{% url 'challenges:challenge_create' %}" class="flex items-center gap-3 rounded-xl bg-white/15 px-4 py-3 text-sm font-semibold text-white hover:bg-white/25 transition-colors">
+              <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              Post a Challenge
+            </a>
+            <a href="{% url 'challenges:challenge_list' %}" class="flex items-center gap-3 rounded-xl bg-white/15 px-4 py-3 text-sm font-semibold text-white hover:bg-white/25 transition-colors">
+              <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              Browse Challenges
+            </a>
+            <a href="{% url 'challenges:partnership_list' %}" class="flex items-center gap-3 rounded-xl bg-white/15 px-4 py-3 text-sm font-semibold text-white hover:bg-white/25 transition-colors">
+              <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              Find Partners
+            </a>
+            <a href="{% url 'accounts:organization_list' %}" class="flex items-center gap-3 rounded-xl bg-white/15 px-4 py-3 text-sm font-semibold text-white hover:bg-white/25 transition-colors">
+              <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+              Organizations
+            </a>
+          </div>
+        </div>
+
+        {# ─── Upcoming Milestones ─── #}
+        {% if upcoming_milestones %}
+        <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200/60">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100">
+                <svg class="h-3.5 w-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </span>
+              Upcoming Milestones
+            </h3>
+          </div>
+          <div class="space-y-3">
+            {% for m in upcoming_milestones %}
+            <div class="flex items-start gap-3">
+              <div class="mt-1 flex-shrink-0 h-2.5 w-2.5 rounded-full
+                {% if m.status == 'IN_PROGRESS' %}bg-amber-400
+                {% else %}bg-slate-300{% endif %}"></div>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-800 line-clamp-1">{{ m.title }}</p>
+                <p class="text-xs text-slate-400 line-clamp-1">{{ m.partnership.title }}</p>
+                {% if m.due_date %}
+                <p class="text-xs font-medium {% if m.due_date <= today %}text-red-500{% else %}text-amber-600{% endif %} mt-0.5">
+                  Due {{ m.due_date|date:"M d, Y" }}
+                </p>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {# ─── Saved Challenges ─── #}
+        <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200/60">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100">
+                <svg class="h-3.5 w-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+              </span>
+              Saved Challenges
+            </h3>
+            <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700">{{ saved_challenges|length }}</span>
+          </div>
+          {% if saved_challenges %}
+          <div class="space-y-2">
+            {% for c in saved_challenges %}
+            <a href="{% url 'challenges:challenge_detail' c.slug %}" class="group flex items-start justify-between gap-2 rounded-lg p-2.5 hover:bg-amber-50/60 transition-colors">
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-800 group-hover:text-amber-700 transition-colors line-clamp-1">{{ c.title }}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">{{ c.category.name }} &middot; {{ c.location }}</p>
+              </div>
+              <svg class="h-4 w-4 flex-shrink-0 mt-0.5 text-slate-300 group-hover:text-amber-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="flex flex-col items-center py-6 text-center">
+            <svg class="h-10 w-10 text-slate-200 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+            <p class="text-xs text-slate-400">No saved challenges yet. Bookmark interesting ones!</p>
+          </div>
+          {% endif %}
+        </div>
+
+        {# ─── Pledge Summary ─── #}
+        {% if pledge_count %}
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 p-5 ring-1 ring-emerald-200/60">
+          <h3 class="mb-3 text-sm font-bold text-emerald-900 flex items-center gap-2">
+            <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Funding Pledged
+          </h3>
+          <div class="text-2xl font-black text-emerald-700">${{ pledge_total|floatformat:0 }}</div>
+          <p class="mt-0.5 text-xs text-emerald-600">across {{ pledge_count }} pledge{{ pledge_count|pluralize }}</p>
+        </div>
+        {% endif %}
+
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(btn, groupName) {
+  const parent = btn.closest('[data-tab-group="' + groupName + '"]');
+  if (!parent) return;
+
+  // Reset all tab buttons
+  parent.querySelectorAll('[data-tab-target]').forEach(function(b) {
+    b.classList.remove('border-emerald-600', 'text-emerald-700');
+    b.classList.add('border-transparent', 'text-slate-500');
+  });
+  // Activate clicked button
+  btn.classList.add('border-emerald-600', 'text-emerald-700');
+  btn.classList.remove('border-transparent', 'text-slate-500');
+
+  // Hide all panels
+  parent.querySelectorAll('[data-tab-panel]').forEach(function(p) {
+    p.classList.add('hidden');
+  });
+  // Show target panel
+  const target = document.getElementById(btn.dataset.tabTarget);
+  if (target) target.classList.remove('hidden');
+}
+</script>
+{% endblock %}

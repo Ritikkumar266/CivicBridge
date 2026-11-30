@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" fill="none">
+  <defs>
+    <linearGradient id="netGrad" x1="0" y1="0" x2="420" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.22"/>
+    </linearGradient>
+  </defs>
+  <rect x="20" y="20" width="380" height="220" rx="24" fill="url(#netGrad)" stroke="#FFFFFF" stroke-opacity="0.25"/>
+  <!-- Connecting arcs -->
+  <path d="M90 175 C135 90, 285 90, 330 175" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M90 175 Q210 215 330 175" stroke="#6EE7B7" stroke-opacity="0.5" stroke-width="2"/>
+  <line x1="210" y1="75" x2="90" y2="175" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.5"/>
+  <line x1="210" y1="75" x2="330" y2="175" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.5"/>
+  <!-- Nodes -->
+  <circle cx="210" cy="75" r="22" fill="#4F46E5" stroke="#FFFFFF" stroke-width="2.5"/>
+  <circle cx="90" cy="175" r="18" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="2.5"/>
+  <circle cx="330" cy="175" r="18" fill="#10B981" stroke="#FFFFFF" stroke-width="2.5"/>
+  <circle cx="210" cy="145" r="10" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2"/>
+  <!-- Node icons -->
+  <path d="M202 75 L210 70 L218 75 L210 80 Z" fill="#FFFFFF"/>
+  <circle cx="90" cy="175" r="5" fill="#FFFFFF"/>
+  <rect x="325" y="170" width="10" height="10" rx="2" fill="#FFFFFF"/>
+</svg>

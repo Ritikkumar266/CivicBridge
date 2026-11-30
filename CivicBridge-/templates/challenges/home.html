@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}CivicBridge — Societal Challenges &amp; Uni-Industry Collaboration{% endblock %}
+
+{% block content %}
+<!-- Clean Modern Hero with Topic-Themed Vector Backdrop -->
+<section class="hero-gradient relative overflow-hidden text-white">
+    <!-- Civic Innovation & Ecosystem Line-Art SVG Pattern -->
+    <svg aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.11]" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <pattern id="civic-network-pattern" width="140" height="140" patternUnits="userSpaceOnUse">
+                <!-- Interconnected collaboration nodes -->
+                <circle cx="24" cy="24" r="3" fill="currentColor" class="text-violet-300" />
+                <circle cx="112" cy="36" r="3" fill="currentColor" class="text-emerald-300" />
+                <circle cx="68" cy="108" r="3.5" fill="currentColor" class="text-amber-300" />
+                <path d="M24 24 L112 36 L68 108 Z" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 4" class="text-violet-200" />
+                <!-- Botanical / Sustainability leaf accent -->
+                <path d="M98 92 C110 82, 124 88, 120 104 C108 110, 96 102, 98 92 Z" fill="none" stroke="currentColor" stroke-width="1" class="text-emerald-300" />
+                <!-- Campus / Civic arch accent -->
+                <path d="M12 124 V98 A12 12 0 0 1 36 98 V124" fill="none" stroke="currentColor" stroke-width="1" class="text-violet-300" />
+            </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#civic-network-pattern)" />
+    </svg>
+
+    <!-- Decorative Corner Civic / Sustainability Silhouettes -->
+    <svg aria-hidden="true" class="pointer-events-none absolute -left-16 bottom-0 h-72 w-72 text-violet-400/15" viewBox="0 0 200 200" fill="none">
+        <circle cx="100" cy="100" r="82" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 5" />
+        <circle cx="100" cy="100" r="54" stroke="currentColor" stroke-width="1" />
+        <path d="M100 18 V182 M18 100 H182" stroke="currentColor" stroke-width="0.8" />
+    </svg>
+    <svg aria-hidden="true" class="pointer-events-none absolute -right-12 top-8 h-80 w-80 text-emerald-400/15" viewBox="0 0 200 200" fill="none">
+        <path d="M150 30 C95 35, 55 80, 62 140 C120 145, 165 100, 150 30 Z" stroke="currentColor" stroke-width="1.4" />
+        <path d="M62 140 C95 105, 122 72, 150 30" stroke="currentColor" stroke-width="1.1" />
+        <circle cx="52" cy="62" r="14" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3" />
+    </svg>
+
+    {% load static %}
+    <div class="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <div class="grid items-center gap-10 lg:grid-cols-12">
+            <div class="text-center lg:col-span-7 lg:text-left">
+                <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl xl:text-6xl">
+                    Turn societal challenges into <span class="font-serif italic font-normal text-emerald-300">funded solutions</span>.
+                </h1>
+                <p class="mt-5 text-base leading-relaxed text-slate-300 sm:text-lg">
+                    Crowdsource urgent public problems, match with university R&amp;D labs, and scale real-world pilots with industry partners.
+                </p>
+
+                <!-- Instant Hero Search Bar -->
+                <form action="{% url 'challenges:challenge_list' %}" method="get" class="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-2xl border border-white/15 bg-white/10 p-1.5 backdrop-blur-md lg:mx-0">
+                    <input type="text" name="q" placeholder="Search water, clean energy, healthcare, mobility..." class="w-full bg-transparent px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none">
+                    <button type="submit" class="shrink-0 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-400">
+                        Explore
+                    </button>
+                </form>
+
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs font-semibold lg:justify-start">
+                    <a href="{% url 'challenges:challenge_create' %}" class="rounded-xl bg-white px-4 py-2.5 text-slate-900 shadow-md transition hover:bg-slate-100">
+                        + Submit a Challenge
+                    </a>
+                    <a href="{% url 'challenges:partnership_list' %}" class="rounded-xl border border-white/20 px-4 py-2.5 text-white transition hover:bg-white/10">
+                        View Active Partnerships
+                    </a>
+                </div>
+            </div>
+
+            <div class="hidden lg:col-span-5 lg:block">
+                <div class="relative rounded-3xl border border-white/10 bg-white/5 p-3 backdrop-blur-sm shadow-2xl">
+                    <img src="{% static 'images/hero-illustration.svg' %}" alt="CivicBridge Collaboration Ecosystem" class="w-full h-auto rounded-2xl">
+                </div>
+            </div>
+        </div>
+
+        <!-- Modern Glass Bento 4-Metric Bar -->
+        <div class="mx-auto mt-14 grid max-w-4xl grid-cols-2 gap-3.5 sm:grid-cols-4">
+            <div class="group rounded-2xl border border-white/15 bg-white/[0.07] px-5 py-4 text-center backdrop-blur-md transition hover:border-emerald-400/40 hover:bg-white/[0.11]">
+                <div class="text-2xl font-black tracking-tight text-white">{{ stats.challenges }}</div>
+                <div class="mt-0.5 text-xs font-medium text-slate-300">Open Challenges</div>
+            </div>
+            <div class="group rounded-2xl border border-white/15 bg-white/[0.07] px-5 py-4 text-center backdrop-blur-md transition hover:border-violet-400/40 hover:bg-white/[0.11]">
+                <div class="text-2xl font-black tracking-tight text-violet-300">{{ stats.solutions }}</div>
+                <div class="mt-0.5 text-xs font-medium text-slate-300">Uni Proposals</div>
+            </div>
+            <div class="group rounded-2xl border border-white/15 bg-white/[0.07] px-5 py-4 text-center backdrop-blur-md transition hover:border-emerald-400/40 hover:bg-white/[0.11]">
+                <div class="text-2xl font-black tracking-tight text-emerald-300">{{ stats.partnerships }}</div>
+                <div class="mt-0.5 text-xs font-medium text-slate-300">Active Pilots</div>
+            </div>
+            <div class="group rounded-2xl border border-white/15 bg-white/[0.07] px-5 py-4 text-center backdrop-blur-md transition hover:border-amber-400/40 hover:bg-white/[0.11]">
+                <div class="text-2xl font-black tracking-tight text-amber-300">{{ stats.organizations }}</div>
+                <div class="mt-0.5 text-xs font-medium text-slate-300">Verified Partners</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Modern 3-Step Bento Strip -->
+<section class="relative border-b border-slate-200/70 bg-white/85 backdrop-blur-md py-8">
+    <div class="mx-auto grid max-w-7xl gap-4 px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
+        <div class="group flex items-center gap-4 rounded-2xl border border-slate-200/70 bg-white px-5 py-4 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-sm font-black text-white shadow-sm">1</span>
+            <div>
+                <div class="text-sm font-extrabold text-slate-900">Crowdsource Needs</div>
+                <div class="text-xs text-slate-500">Citizens &amp; NGOs post verified local issues</div>
+            </div>
+        </div>
+        <div class="group flex items-center gap-4 rounded-2xl border border-slate-200/70 bg-white px-5 py-4 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 text-sm font-black text-white shadow-sm">2</span>
+            <div>
+                <div class="text-sm font-extrabold text-slate-900">University R&amp;D</div>
+                <div class="text-xs text-slate-500">Labs propose prototypes &amp; smart matches</div>
+            </div>
+        </div>
+        <div class="group flex items-center gap-4 rounded-2xl border border-slate-200/70 bg-white px-5 py-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-sm font-black text-white shadow-sm">3</span>
+            <div>
+                <div class="text-sm font-extrabold text-slate-900">Industry Scale</div>
+                <div class="text-xs text-slate-500">Co-fund pilots &amp; track live milestones</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Top Challenges -->
+<div class="printed-civic pb-16">
+<section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+    <div class="flex items-end justify-between gap-4">
+        <div>
+            <span class="inline-block rounded-full bg-emerald-50 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 ring-1 ring-emerald-600/15">Featured</span>
+            <h2 class="mt-1.5 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Priority Challenges</h2>
+            <p class="mt-1 text-sm text-slate-500">Most endorsed societal problems open for collaboration.</p>
+        </div>
+        <a href="{% url 'challenges:challenge_list' %}" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:text-emerald-700">Browse all &rarr;</a>
+    </div>
+
+    <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {% for challenge in featured_challenges %}
+            {% include 'challenges/partials/_challenge_card.html' %}
+        {% empty %}
+            <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
+                No challenges posted yet.
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Active Partnerships -->
+<section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+    <div class="flex items-end justify-between gap-4">
+        <div>
+            <span class="inline-block rounded-full bg-emerald-50 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 ring-1 ring-emerald-600/15">Live Impact</span>
+            <h2 class="mt-1.5 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Live University–Industry Pilots</h2>
+            <p class="mt-1 text-sm text-slate-500">Joint teams executing solutions with transparent milestones.</p>
+        </div>
+        <a href="{% url 'challenges:partnership_list' %}" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:text-emerald-700">All partnerships &rarr;</a>
+    </div>
+
+    <div class="mt-6 grid gap-6 md:grid-cols-3">
+        {% for partnership in active_partnerships %}
+        <a href="{% url 'challenges:partnership_detail' partnership.pk %}" class="card-modern printed-card-corner flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_8px_30px_rgb(15,23,42,0.04)]">
+            <div class="relative z-10">
+                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-inset {{ partnership.status_badge_classes }}">
+                    {{ partnership.get_status_display }}
+                </span>
+                <h3 class="mt-3.5 text-base font-extrabold text-slate-900">{{ partnership.title }}</h3>
+                <p class="mt-1 text-xs font-medium text-slate-500">
+                    {{ partnership.lead_university.name|default:"University Lab" }} &times; {{ partnership.industry_partner.name|default:"Industry Partner" }}
+                </p>
+            </div>
+            <div class="relative z-10 mt-6">
+                <div class="flex justify-between text-xs font-bold">
+                    <span class="text-slate-400">Progress</span>
+                    <span class="text-emerald-600">{{ partnership.completion_percentage }}%</span>
+                </div>
+                <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-violet-500" style="width: {{ partnership.completion_percentage }}%"></div>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+<!-- Powered by CivicBridge AI Showcase -->
+<section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+    <div class="hero-gradient relative overflow-hidden rounded-3xl p-8 text-white shadow-xl sm:p-10">
+        <div class="pointer-events-none absolute inset-0 printed-botanical opacity-20"></div>
+        <!-- Extra decorative arc -->
+        <svg aria-hidden="true" class="pointer-events-none absolute right-0 top-0 h-64 w-64 text-white/5" viewBox="0 0 200 200" fill="none">
+            <circle cx="200" cy="0" r="120" stroke="currentColor" stroke-width="2" />
+            <circle cx="200" cy="0" r="80" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 6"/>
+        </svg>
+        <div class="relative z-10 grid items-center gap-8 lg:grid-cols-12">
+            <div class="lg:col-span-6">
+                <span class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-emerald-300 ring-1 ring-white/25">
+                    &#10024; Powered by CivicBridge AI
+                </span>
+                <h2 class="mt-3 text-2xl font-black tracking-tight sm:text-3xl">
+                    Built-in AI Agent for Faster Problem-Solving
+                </h2>
+                <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                    We integrate an intelligent AI Copilot directly into CivicBridge so communities, universities, and industry teams move from raw ideas to funded pilots effortlessly.
+                </p>
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <a href="{% url 'challenges:ai_agent' %}" class="rounded-xl bg-white px-5 py-2.5 text-xs font-extrabold text-slate-900 shadow-md transition hover:bg-emerald-50">
+                        Open AI Copilot Studio &rarr;
+                    </a>
+                    <a href="{% url 'challenges:challenge_create' %}" class="rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-white/20">
+                        Try AI Challenge Drafter
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2 lg:col-span-6">
+                <div class="rounded-2xl border border-white/15 bg-white/[0.08] p-4 backdrop-blur-md">
+                    <div class="text-xs font-extrabold text-teal-300">01 &middot; Live AI Agent</div>
+                    <div class="mt-1 text-sm font-bold text-white">Conversational Discovery</div>
+                    <p class="mt-1 text-xs text-slate-300">Search challenges, labs, and pilots using natural language from any page.</p>
+                </div>
+                <div class="rounded-2xl border border-white/15 bg-white/[0.08] p-4 backdrop-blur-md">
+                    <div class="text-xs font-extrabold text-emerald-300">02 &middot; AI Challenge Drafter</div>
+                    <div class="mt-1 text-sm font-bold text-white">Structured Impact KPIs</div>
+                    <p class="mt-1 text-xs text-slate-300">Auto-draft problem statements, measurable metrics, and domain tags.</p>
+                </div>
+                <div class="rounded-2xl border border-white/15 bg-white/[0.08] p-4 backdrop-blur-md">
+                    <div class="text-xs font-extrabold text-violet-300">03 &middot; AI Smart Match</div>
+                    <div class="mt-1 text-sm font-bold text-white">Partner &amp; Roadmap Briefs</div>
+                    <p class="mt-1 text-xs text-slate-300">Recommends university–industry pairings with a 3-phase execution plan.</p>
+                </div>
+                <div class="rounded-2xl border border-white/15 bg-white/[0.08] p-4 backdrop-blur-md">
+                    <div class="text-xs font-extrabold text-amber-300">04 &middot; AI Proposal Copilot</div>
+                    <div class="mt-1 text-sm font-bold text-white">TRL &amp; Methodology Drafts</div>
+                    <p class="mt-1 text-xs text-slate-300">Helps R&amp;D teams outline solution phases, timelines, and TRL readiness.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</div>
+{% endblock %}

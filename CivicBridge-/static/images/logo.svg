@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="cb-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="cb-arch" x1="14" y1="42" x2="50" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="32" fill="url(#cb-bg)"/>
+  <circle cx="32" cy="32" r="30.5" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5"/>
+  <!-- Bridge Arch connecting University & Industry -->
+  <path d="M16 43C16 30 23 23 32 23C41 23 48 30 48 43" stroke="url(#cb-arch)" stroke-width="4.2" stroke-linecap="round"/>
+  <!-- Bridge Deck / Collaboration Span -->
+  <path d="M13 43H51" stroke="#e2e8f0" stroke-opacity="0.88" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Pillar Nodes -->
+  <circle cx="16" cy="43" r="3.4" fill="#818cf8"/>
+  <circle cx="48" cy="43" r="3.4" fill="#34d399"/>
+  <!-- Central Societal Impact Keystone -->
+  <circle cx="32" cy="17.5" r="3.8" fill="#34d399"/>
+  <circle cx="32" cy="17.5" r="6.6" stroke="#34d399" stroke-opacity="0.35" stroke-width="1.5"/>
+</svg>
